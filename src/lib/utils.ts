@@ -23,9 +23,6 @@ export function compact(n: number) {
 export function clamp(v: number, min: number, max: number) {
   return Math.min(max, Math.max(min, v));
 }
-export function lerp(a: number, b: number, t: number) {
-  return a + (b - a) * t;
-}
 export function pick<T>(arr: readonly T[]): T {
   return arr[Math.floor(Math.random() * arr.length)];
 }
@@ -36,4 +33,13 @@ export function formatClock(ms: number) {
   const s = Math.max(0, Math.ceil(ms / 1000));
   const m = Math.floor(s / 60);
   return `${m}:${String(s % 60).padStart(2, "0")}`;
+}
+export function timeAgo(ts: number, now = Date.now()) {
+  const s = Math.max(0, Math.round((now - ts) / 1000));
+  if (s < 60) return "just now";
+  const m = Math.round(s / 60);
+  if (m < 60) return `${m}m ago`;
+  const h = Math.round(m / 60);
+  if (h < 24) return `${h}h ago`;
+  return `${Math.round(h / 24)}d ago`;
 }

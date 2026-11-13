@@ -1,109 +1,62 @@
-"use client";
-
-import { motion, useMotionTemplate, useMotionValue, useSpring, useTransform } from "motion/react";
-import { useRef } from "react";
-import type { ChaosCard as Card } from "@/lib/catalog";
+import { Activity, CloudFog, Dices, Shuffle, Sparkles, TimerOff, type LucideIcon } from "lucide-react";
+import type { ChaosCard as Card, ChaosCardId } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
-import { ChaosIcon } from "./chaos-icon";
+import { Coin } from "./coin";
 
-/** Chaos card — dark glass with a glowing gradient band and holo foil, tilting in 3D with the pointer. */
-export function ChaosCard({
-  card,
-  size = "md",
-  onClick,
-  disabled,
-  className,
-  showDescription = false,
-}: {
-  card: Card;
-  size?: "sm" | "md" | "lg";
-  onClick?: () => void;
-  disabled?: boolean;
-  className?: string;
-  showDescription?: boolean;
-}) {
-  const ref = useRef<HTMLDivElement>(null);
-  const px = useMotionValue(0.5);
-  const py = useMotionValue(0.5);
-  const on = useMotionValue(0);
-  const cfg = { stiffness: 170, damping: 17, mass: 0.5 };
-  const rx = useSpring(useTransform(py, [0, 1], [12, -12]), cfg);
-  const ry = useSpring(useTransform(px, [0, 1], [-14, 14]), cfg);
-  const lift = useSpring(useTransform(on, [0, 1], [0, -6]), cfg);
-  const gx = useTransform(px, (v) => `${v * 100}%`);
-  const gy = useTransform(py, (v) => `${v * 100}%`);
-  const shine = useMotionTemplate`radial-gradient(260px circle at ${gx} ${gy}, rgba(255,255,255,0.22), transparent 55%)`;
-  const shineOpacity = useSpring(on, cfg);
-  const [t1, t2] = card.tint;
-  const s = size === "sm" ? { pad: "p-3", icon: 22, title: "text-[13px]", radius: "rounded-2xl" } : size === "lg" ? { pad: "p-6", icon: 40, title: "text-xl", radius: "rounded-[28px]" } : { pad: "p-4", icon: 30, title: "text-[15px]", radius: "rounded-3xl" };
+export const CHAOS_ICON: Record<ChaosCardId, LucideIcon> = {
+  fog: CloudFog,
+  random: Dices,
+  swap: Shuffle,
+  freeze: TimerOff,
+  spotlight: Sparkles,
+  earthquake: Activity,
+};
 
+export function ChaosIcon({ id, size = 18, className }: { id: ChaosCardId; size?: number; className?: string }) {
+  const Icon = CHAOS_ICON[id];
+  return <Icon size={size} className={className} strokeWidth={2} />;
+}
+
+/** The collectible face of a Chaos Card (marketing + pricing). */
+export function ChaosCard({ card, className, index }: { card: Card; className?: string; index?: number }) {
   return (
-    <div className={cn("[perspective:900px]", className)}>
-      <motion.div
-        ref={ref}
-        role={onClick ? "button" : undefined}
-        tabIndex={onClick ? 0 : undefined}
-        aria-disabled={disabled || undefined}
-        aria-label={onClick ? `Throw ${card.name} — ${card.cost} coins` : undefined}
-        onClick={disabled ? undefined : onClick}
-        onKeyDown={(e) => {
-          if (!disabled && onClick && (e.key === "Enter" || e.key === " ")) {
-            e.preventDefault();
-            onClick();
-          }
-        }}
-        onPointerMove={(e) => {
-          const el = ref.current!;
-          const r = el.getBoundingClientRect();
-          const x = (e.clientX - r.left) / r.width;
-          const y = (e.clientY - r.top) / r.height;
-          px.set(x);
-          py.set(y);
-          on.set(1);
-          el.style.setProperty("--pos", `${x * 100}% ${y * 100}%`);
-          el.style.setProperty("--hyp", `${Math.min(1, Math.hypot(x - 0.5, y - 0.5) * 2.2)}`);
-        }}
-        onPointerLeave={() => {
-          px.set(0.5);
-          py.set(0.5);
-          on.set(0);
-          ref.current?.style.setProperty("--hyp", "0");
-        }}
-        whileTap={onClick && !disabled ? { scale: 0.95 } : undefined}
-        style={{ rotateX: rx, rotateY: ry, y: lift }}
-        className={cn(
-          "relative isolate flex aspect-[4/5] w-full flex-col justify-between overflow-hidden border border-white/10 bg-[#0c0c14] text-left [transform-style:preserve-3d] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet",
-          s.pad,
-          s.radius,
-          onClick && !disabled && "cursor-pointer",
-          disabled && "opacity-45 saturate-50",
-        )}
-      >
-        {/* mesh gradient */}
-        <div className="absolute inset-0 -z-10" style={{ background: `radial-gradient(120% 80% at 100% 0%, ${t1}55, transparent 55%), radial-gradient(90% 70% at 0% 100%, ${t2}40, transparent 60%)` }} />
-        <div className="dot-grid absolute inset-0 -z-10 opacity-40 [mask-image:linear-gradient(180deg,#000,transparent_75%)]" />
-        <div className="flex items-start justify-between gap-2">
-          <span
-            className="grid place-items-center rounded-xl text-void shadow-[0_8px_24px_-6px_var(--glow)] [transform:translateZ(30px)]"
-            style={{ background: `linear-gradient(135deg, ${t1}, ${t2})`, width: s.icon + 18, height: s.icon + 18, ["--glow" as string]: t1 }}
-          >
-            <ChaosIcon icon={card.icon} size={s.icon} strokeWidth={1.8} />
+    <article
+      className={cn(
+        "group relative flex min-h-[280px] w-full flex-col overflow-hidden rounded-[22px] border border-line bg-panel p-5 transition-transform duration-300 ease-out-expo hover:-translate-y-1.5",
+        className,
+      )}
+      style={{ "--c": card.accent } as React.CSSProperties}
+    >
+      <div
+        className="pointer-events-none absolute inset-0 opacity-70 transition-opacity duration-300 group-hover:opacity-100"
+        style={{ background: `radial-gradient(120% 70% at 50% 0%, color-mix(in srgb, ${card.accent} 26%, transparent), transparent 65%)` }}
+        aria-hidden="true"
+      />
+      <div className="pointer-events-none absolute inset-0 rounded-[22px] opacity-0 transition-opacity duration-300 group-hover:opacity-100" style={{ boxShadow: `inset 0 0 0 1px ${card.accent}66` }} aria-hidden="true" />
+
+      <div className="relative flex items-center justify-between">
+        <span className="eyebrow" style={{ color: card.accent }}>
+          {card.rarity}
+        </span>
+        {index !== undefined && <span className="nums font-mono text-[11px] text-faint">0{index + 1}/06</span>}
+      </div>
+
+      <div className="relative mt-auto pt-8">
+        <span
+          className="grid h-14 w-14 place-items-center rounded-2xl transition-transform duration-300 ease-spring group-hover:-rotate-6 group-hover:scale-110"
+          style={{ background: `color-mix(in srgb, ${card.accent} 16%, transparent)`, color: card.accent, boxShadow: `inset 0 0 0 1px ${card.accent}40` }}
+        >
+          <ChaosIcon id={card.id} size={26} />
+        </span>
+        <h3 className="display mt-5 text-[26px]">{card.name}</h3>
+        <p className="mt-2 text-[13.5px] leading-snug text-muted">{card.description}</p>
+        <div className="mt-4 flex items-center justify-between border-t border-line pt-3.5 text-[13px]">
+          <span className="nums inline-flex items-center gap-1.5 font-semibold">
+            <Coin /> {card.cost}
           </span>
-          <span className="rounded-full bg-black/40 px-2 py-0.5 font-mono text-[10.5px] font-medium text-fg ring-1 ring-white/10">{card.cost} ◈</span>
+          <span className="font-mono text-[11.5px] text-faint">{card.durationLabel}</span>
         </div>
-        <div className="[transform:translateZ(18px)]">
-          <div className="kicker text-[9.5px] text-fg-3">{card.short}</div>
-          <div className={cn("mt-1 font-display font-semibold leading-[1.15] tracking-[-0.02em] text-fg", s.title)}>{card.name}</div>
-          {showDescription && <p className="mt-2 text-[13px] leading-relaxed text-fg-2">{card.description}</p>}
-          <div className="mt-2 flex items-center gap-1.5 font-mono text-[10px] text-fg-3">
-            <span className="h-1 w-1 rounded-full" style={{ background: t1 }} />
-            {card.durationLabel}
-          </div>
-        </div>
-        <div className="holo-foil" />
-        <motion.div className="pointer-events-none absolute inset-0 rounded-[inherit]" style={{ background: shine, opacity: shineOpacity }} />
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/40 to-transparent" />
-      </motion.div>
-    </div>
+      </div>
+    </article>
   );
 }

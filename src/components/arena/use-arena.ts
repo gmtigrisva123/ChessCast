@@ -46,7 +46,7 @@ const NAMES = [
   "Zwischenzug_",
   "en_passant_enjoyer",
 ];
-const COUNTRIES = ["🇺🇸", "🇬🇧", "🇻🇳", "🇩🇪", "🇧🇷", "🇮🇳", "🇰🇷", "🇯🇵", "🇫🇷", "🇨🇦"];
+const COUNTRIES = ["US", "GB", "VN", "DE", "BR", "IN", "KR", "JP", "FR", "CA"];
 
 function randomPlayer(exclude?: string): Player {
   const name = pick(NAMES.filter((n) => n !== exclude));
@@ -88,7 +88,7 @@ const CHAT_IDLE = [
 ];
 const CHAT_REACT = ["WTF 😱", "OMG", "NO WAY", "it's over 💀", "hahaha", "clip it clip it", "🔥🔥🔥", "I can't believe it", "peak content"];
 
-export function useArena() {
+export function useArena(initialMode: "watch" | "play" = "watch") {
   const chessRef = useRef(new Chess());
   const initial: GameState = {
     pieces: piecesFromFen(START),
@@ -113,8 +113,8 @@ export function useArena() {
   const [mode, setModeState] = useState<"watch" | "play">("watch");
   const modeRef = useRef(mode);
   const [players, setPlayers] = useState<{ w: Player; b: Player }>(() => ({
-    w: { name: "pawnstorm_23", rating: 1642, country: "🇺🇸", style: { depth: 2, chaos: 0.06, slack: 30 } },
-    b: { name: "QueenSlayer", rating: 1588, country: "🇬🇧", style: { depth: 2, chaos: 0.08, slack: 40 } },
+    w: { name: "pawnstorm_23", rating: 1642, country: "US", style: { depth: 2, chaos: 0.06, slack: 30 } },
+    b: { name: "QueenSlayer", rating: 1588, country: "GB", style: { depth: 2, chaos: 0.08, slack: 40 } },
   }));
   const playersRef = useRef(players);
   playersRef.current = players;
@@ -126,6 +126,7 @@ export function useArena() {
   const [selected, setSelected] = useState<Square | null>(null);
   const [targets, setTargets] = useState<Square[]>([]);
   const [flash, setFlash] = useState(0);
+  const [flashColor, setFlashColor] = useState("#d4ff3f");
   const [shake, setShake] = useState(0);
   const [tts, setTts] = useState(false);
   const ttsRef = useRef(tts);
@@ -188,8 +189,8 @@ export function useArena() {
   const clip = useCallback(
     (title: string, san: string, host: HostId) => {
       useWallet.getState().addClip({ title, san, host: HOSTS[host].name, fen: chessRef.current.fen() });
-      pushFeed({ text: `✂ AI just clipped: “${title}”`, kind: "system" });
-      toast({ title: "✂ Highlight clipped", body: title, tone: "cyan" });
+      pushFeed({ text: `Clipped: “${title}”`, kind: "system" });
+      toast({ title: "Highlight clipped", body: title, tone: "success" });
     },
     [pushFeed, toast],
   );
@@ -322,7 +323,7 @@ export function useArena() {
       if (over) {
         later(() => {
           pushFeed({
-            text: over.winner ? `🏁 ${pl[over.winner].name} wins — ${over.reason}.` : `🤝 Draw — ${over.reason}.`,
+            text: over.winner ? `${pl[over.winner].name} wins by ${over.reason}.` : `Draw by ${over.reason}.`,
             kind: "system",
           });
         }, 1600);
@@ -335,7 +336,7 @@ export function useArena() {
   const newGame = useCallback(
     (m: "watch" | "play" = modeRef.current) => {
       chessRef.current = new Chess();
-      const w: Player = m === "play" ? { name: useWallet.getState().username, rating: 1200, country: "⭐", style: { depth: 1, chaos: 0, slack: 0 } } : randomPlayer();
+      const w: Player = m === "play" ? { name: useWallet.getState().username, rating: 1200, country: "YOU", style: { depth: 1, chaos: 0, slack: 0 } } : randomPlayer();
       const b = randomPlayer(w.name);
       setPlayers({ w, b });
       playersRef.current = { w, b };
@@ -358,7 +359,7 @@ export function useArena() {
       setTargets([]);
       setHype(15);
       setGameNo((n) => n + 1);
-      pushFeed({ text: `🎬 New game: ${w.name} (White) vs ${b.name} (Black). Hosts are live!`, kind: "system" });
+      pushFeed({ text: `New game: ${w.name} (White) vs ${b.name} (Black).`, kind: "system" });
     },
     [pushFeed, update],
   );
@@ -417,7 +418,7 @@ export function useArena() {
       if (next[side] === 0) {
         const winner: Color = side === "w" ? "b" : "w";
         update((s) => ({ ...s, over: { winner, reason: "timeout" } }));
-        pushFeed({ text: `⏰ ${playersRef.current[side].name} flagged! ${playersRef.current[winner].name} wins.`, kind: "system" });
+        pushFeed({ text: `${playersRef.current[side].name} ran out of time. ${playersRef.current[winner].name} wins.`, kind: "system" });
         say([{ host: "blunder", text: `Time's up, ${playersRef.current[side].name}. The clock waits for nobody!`, hype: 40 }], "move");
       }
     }, 100);
@@ -447,7 +448,8 @@ export function useArena() {
   useEffect(() => {
     if (greeted.current) return;
     greeted.current = true;
-    pushFeed({ text: "🎬 Welcome to the ChessCast Arena! Throw a Chaos Card any time to flip the game.", kind: "system" });
+    pushFeed({ text: "You're live in the Arena. Throw a Chaos Card any time to flip the game.", kind: "system" });
+    if (initialMode === "play") setMode("play");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -483,13 +485,13 @@ export function useArena() {
       const g = gameRef.current;
       const card = CHAOS_CARDS.find((c) => c.id === id)!;
       if (g.over) {
-        toast({ title: "This game is over", body: "Wait for the next game to throw a Chaos Card.", tone: "neutral" });
+        toast({ title: "This game is over", body: "Cards open again when the next game starts.", tone: "neutral" });
         return false;
       }
       const cost = cardCost(id);
       const wallet = useWallet.getState();
       if (wallet.coins < cost) {
-        toast({ title: "Not enough Chaos Coins", body: `You need ${cost} coins. Top up to keep the chaos going!`, tone: "pink" });
+        toast({ title: "Not enough Chaos Coins", body: `${card.name} costs ${cost}. Top up to keep the chaos going.`, tone: "danger" });
         setWalletOpen(true);
         return false;
       }
@@ -537,18 +539,19 @@ export function useArena() {
           break;
       }
       if (!ok) {
-        toast({ title: "That card can't play right now", body: "The position doesn't allow it — you were not charged.", tone: "neutral" });
+        toast({ title: `${card.name} can't be played right now`, body: "The position doesn't allow it. You were not charged.", tone: "neutral" });
         return false;
       }
       useWallet.getState().spend(cost);
       chargeServer({ kind: "card", id });
+      setFlashColor(card.accent);
       setFlash((n) => n + 1);
       const user = wallet.username;
       pushChat({ user, color: card.accent, badge: "you", text: `threw ${card.name}!` });
       say(commentChaos(id, user), "chaos");
       reactBurst(5);
       setHype((h) => Math.min(100, h + 30));
-      toast({ title: `${card.name}!`, body: `−${cost} coins. The whole arena is watching you.`, tone: "pink" });
+      toast({ title: `${card.name} is in play`, body: `${cost} coins spent. The whole arena is watching.`, tone: "chaos" });
       // a chaos edit can end the game outright
       if (id === "swap" || id === "earthquake") {
         const over = checkOver(chessRef.current);
@@ -563,13 +566,13 @@ export function useArena() {
     (amount: number, target: Color, request?: string) => {
       const wallet = useWallet.getState();
       if (!wallet.spend(amount)) {
-        toast({ title: "Not enough coins to tip", tone: "pink" });
+        toast({ title: "Not enough coins to tip", body: "Top up and try again.", tone: "danger" });
         setWalletOpen(true);
         return false;
       }
       chargeServer({ kind: "tip", amount, target });
       const targetName = playersRef.current[target].name;
-      pushChat({ user: wallet.username, color: "#9ff3ff", badge: "you", text: request?.trim() || `tipped for a roast of ${targetName}`, tip: amount });
+      pushChat({ user: wallet.username, color: "#d4ff3f", badge: "you", text: request?.trim() || `tipped for a roast of ${targetName}`, tip: amount });
       say(commentTip(wallet.username, amount, targetName, request), "tip");
       reactBurst(3);
       return true;
@@ -582,7 +585,7 @@ export function useArena() {
       const t = text.trim().slice(0, 140);
       if (!t) return;
       const w = useWallet.getState();
-      pushChat({ user: w.username, color: "#9ff3ff", badge: "you", text: t });
+      pushChat({ user: w.username, color: "#d4ff3f", badge: "you", text: t });
       if (Math.random() < 0.35) {
         later(() => say([{ host: pick(["gambit", "zugzwang", "blunder"] as HostId[]), text: `Reading chat from ${w.username}: “${t.slice(0, 50)}” — facts!`, hype: 8 }], "move"), 900);
       }
@@ -603,6 +606,7 @@ export function useArena() {
     selected,
     targets,
     flash,
+    flashColor,
     shake,
     tts,
     setTts,

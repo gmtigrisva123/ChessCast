@@ -18,11 +18,18 @@ export const site = {
   },
 };
 
-export const nav = [
-  { href: "/live", label: "Arena", badge: "LIVE" },
-  { href: "/royale", label: "Royale" },
-  { href: "/court", label: "Court" },
-  { href: "/pricing", label: "Pricing" },
-  { href: "/partners", label: "Partners" },
-  { href: "/investors", label: "Investors" },
-] as const;
+export type NavItem = { href: string; label: string; hint: string; live?: boolean };
+
+/** Product destinations — shown in the header. */
+export const NAV: NavItem[] = [
+  { href: "/live", label: "Arena", hint: "Watch or play, live", live: true },
+  { href: "/royale", label: "Royale", hint: "100 players, one crown" },
+  { href: "/court", label: "Court", hint: "The jury is you" },
+  { href: "/pricing", label: "Pricing", hint: "Plans and Chaos Coins" },
+];
+
+/** Company destinations — shown in the footer, mobile menu and command menu. */
+export const NAV_COMPANY: NavItem[] = [
+  { href: "/partners", label: "Partners", hint: "Sponsorship, licence and API" },
+  { href: "/investors", label: "Investors", hint: "Seed round" },
+];

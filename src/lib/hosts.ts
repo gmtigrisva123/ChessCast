@@ -10,9 +10,10 @@ export type Host = {
   handle: string;
   role: string;
   bio: string;
+  /** Signature colour (name, avatar ring, speech bubble accent). */
   color: string;
-  /** Gradient used for the voice orb */
-  orb: [string, string, string];
+  /** Chess piece used as the host's avatar glyph. */
+  piece: PieceSymbol;
   catchphrase: string;
   voice: { pitch: number; rate: number };
   rival: HostId;
@@ -26,8 +27,8 @@ export const HOSTS: Record<HostId, Host> = {
     handle: "@captgambit",
     role: "Lead caster · Sacrifice maniac",
     bio: "A voice that can shatter glass. Believes every piece was born to be sacrificed. Three seasons into a feud with Prof. Zugzwang.",
-    color: "#ffb36b",
-    orb: ["#ffd29a", "#ff8a4c", "#ff4f7b"],
+    color: "#ffb347",
+    piece: "n",
     catchphrase: "SACRIFICE IT! SACRIFICE EVERYTHING!",
     voice: { pitch: 1.1, rate: 1.1 },
     rival: "zugzwang",
@@ -42,8 +43,8 @@ export const HOSTS: Record<HostId, Host> = {
     handle: "@prof.zugzwang",
     role: "Analyst · Ice cold",
     bio: "Doctor of positional science. Speaks in evaluations, judges with his eyebrows. Has not smiled since 1997.",
-    color: "#7cc4ff",
-    orb: ["#c7fff7", "#3ee6e0", "#4d8dff"],
+    color: "#7cc8ff",
+    piece: "b",
     catchphrase: "Technically speaking, this is a catastrophe.",
     voice: { pitch: 0.8, rate: 0.95 },
     rival: "gambit",
@@ -58,8 +59,8 @@ export const HOSTS: Record<HostId, Host> = {
     handle: "@mc.blunder",
     role: "Roast master · Pure chaos",
     bio: "Lives for the wrong move. Takes tips to roast players on request. Banned from four tournaments for being too honest.",
-    color: "#c4a8ff",
-    orb: ["#ffb3d1", "#ff6b9a", "#8b7cff"],
+    color: "#ff7ab8",
+    piece: "p",
     catchphrase: "Oh no. Oh no no no. It's over!",
     voice: { pitch: 1.25, rate: 1.15 },
     rival: "zugzwang",
@@ -71,6 +72,26 @@ export const HOSTS: Record<HostId, Host> = {
 };
 
 export const HOST_LIST = Object.values(HOSTS);
+export const HOST_IDS = ["gambit", "zugzwang", "blunder"] as const satisfies readonly HostId[];
+
+/** Signature lines used on marketing pages and as "hear a sample" material. */
+export const HOST_SAMPLES: Record<HostId, string[]> = {
+  gambit: [
+    "ROOK SACRIFICE! NOBODY ASKED FOR IT AND I LOVE IT!",
+    "WE ARE LIVE! Somebody is losing a queen tonight!",
+    "CHECK! The king is running and the crowd is on its feet!",
+  ],
+  zugzwang: [
+    "Minus two point four. Exactly as I predicted nine moves ago.",
+    "A waiting move. As thrilling as watching paint dry.",
+    "Precise. I reluctantly approve.",
+  ],
+  blunder: [
+    "That hurts more than getting left on read.",
+    "The pawn just glowed up. Main character energy.",
+    "That clip is going straight to a million views.",
+  ],
+};
 
 export const PIECE_NAME: Record<PieceSymbol, string> = {
   p: "pawn",
@@ -103,8 +124,8 @@ export type MoveContext = {
   spotlight?: boolean;
 };
 
-const fill = (s: string, c: MoveContext) =>
-  s
+const fill = (s: string, c: MoveContext) => {
+  const out = s
     .replaceAll("{p}", c.player)
     .replaceAll("{o}", c.opponent)
     .replaceAll("{piece}", PIECE_NAME[c.piece])
@@ -112,6 +133,9 @@ const fill = (s: string, c: MoveContext) =>
     .replaceAll("{sq}", c.to)
     .replaceAll("{san}", c.san)
     .replaceAll("{ev}", (Math.abs(c.evalAfter) / 100).toFixed(1));
+  // A template can open with a lower-case token ("{piece} to {sq}") — sentences still start with a capital.
+  return out.charAt(0).toUpperCase() + out.slice(1);
+};
 
 const T = {
   mate: {

@@ -1,69 +1,38 @@
-"use client";
-
 import Link from "next/link";
-import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from "react";
+import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
-import { Magnetic } from "./magnetic";
 
-type Variant = "primary" | "glass" | "liquid" | "ghost" | "aurora" | "ember" | "outline";
+type Variant = "primary" | "secondary" | "ghost" | "outline";
 type Size = "sm" | "md" | "lg";
 
 const base =
-  "group/btn relative inline-flex select-none items-center justify-center gap-2 overflow-hidden rounded-full font-medium tracking-[-0.01em] transition-[transform,background-color,color,box-shadow,border-color,opacity] duration-300 ease-[var(--ease-out-expo)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet focus-visible:ring-offset-2 focus-visible:ring-offset-void active:scale-[0.97] disabled:pointer-events-none disabled:opacity-45";
+  "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full font-medium select-none " +
+  "transition-[background-color,border-color,color,box-shadow,transform,opacity] duration-200 ease-out " +
+  "active:scale-[0.97] disabled:pointer-events-none disabled:opacity-45 [&_svg]:shrink-0";
 
 const variants: Record<Variant, string> = {
-  primary:
-    "bg-fg text-void shadow-[0_1px_0_rgba(255,255,255,0.6)_inset,0_10px_30px_-10px_rgba(139,124,255,0.55)] hover:shadow-[0_1px_0_rgba(255,255,255,0.6)_inset,0_16px_50px_-12px_rgba(139,124,255,0.85)]",
-  glass: "glass text-fg hover:bg-white/10",
-  liquid: "liquid text-fg hover:brightness-125",
-  ghost: "text-fg-2 hover:bg-white/[0.06] hover:text-fg",
-  aurora:
-    "bg-[linear-gradient(110deg,#8b7cff,#4d8dff_45%,#3ee6e0)] text-void shadow-[0_12px_40px_-12px_rgba(77,141,255,0.8)] hover:brightness-110",
-  ember: "bg-[linear-gradient(110deg,#ffc56b,#ff8a4c_50%,#ff6b9a)] text-void shadow-[0_12px_40px_-12px_rgba(255,138,76,0.75)] hover:brightness-110",
-  outline: "border border-white/15 text-fg hover:border-white/35 hover:bg-white/[0.04]",
+  primary: "bg-volt text-volt-ink font-semibold hover:bg-[#e2ff7a] hover:shadow-volt",
+  secondary: "bg-white/[0.07] text-fg border border-line hover:bg-white/[0.12] hover:border-line-strong",
+  outline: "border border-line-strong text-fg hover:bg-white/[0.06]",
+  ghost: "text-muted hover:text-fg hover:bg-white/[0.06]",
 };
+
 const sizes: Record<Size, string> = {
-  sm: "h-9 px-4 text-[13px]",
-  md: "h-11 px-5 text-sm",
-  lg: "h-[52px] px-7 text-[15px]",
+  sm: "h-9 px-3.5 text-[13.5px]",
+  md: "h-11 px-5 text-[15px]",
+  lg: "h-[52px] px-7 text-[16px]",
 };
 
-type Common = { variant?: Variant; size?: Size; magnetic?: boolean; className?: string; children: ReactNode };
-
-function Inner({ children }: { children: ReactNode }) {
-  return (
-    <>
-      <span className="pointer-events-none absolute inset-0 -translate-x-[120%] skew-x-[-20deg] bg-gradient-to-r from-transparent via-white/35 to-transparent transition-transform duration-[900ms] ease-out group-hover/btn:translate-x-[120%]" />
-      <span className="relative z-10 inline-flex items-center gap-2">{children}</span>
-    </>
-  );
+export function buttonClass({ variant = "primary", size = "md", className }: { variant?: Variant; size?: Size; className?: string } = {}) {
+  return cn(base, variants[variant], sizes[size], className);
 }
 
-export const Button = forwardRef<HTMLButtonElement, Common & ComponentPropsWithoutRef<"button">>(function Button(
-  { variant = "primary", size = "md", magnetic = false, className, children, ...rest },
-  ref,
-) {
-  const el = (
-    <button ref={ref} className={cn(base, variants[variant], sizes[size], className)} {...rest}>
-      <Inner>{children}</Inner>
-    </button>
-  );
-  return magnetic ? <Magnetic>{el}</Magnetic> : el;
-});
+type Extra = { variant?: Variant; size?: Size };
 
-export function ButtonLink({
-  href,
-  variant = "primary",
-  size = "md",
-  magnetic = false,
-  className,
-  children,
-  ...rest
-}: Common & { href: string } & Omit<ComponentPropsWithoutRef<"a">, "href">) {
-  const el = (
-    <Link href={href} className={cn(base, variants[variant], sizes[size], className)} {...rest}>
-      <Inner>{children}</Inner>
-    </Link>
-  );
-  return magnetic ? <Magnetic>{el}</Magnetic> : el;
+export function Button({ variant, size, className, type = "button", ...props }: ComponentProps<"button"> & Extra) {
+  return <button type={type} className={buttonClass({ variant, size, className })} {...props} />;
+}
+
+export function ButtonLink({ variant, size, className, ...props }: ComponentProps<typeof Link> & Extra) {
+  return <Link className={buttonClass({ variant, size, className })} {...props} />;
 }

@@ -1,89 +1,94 @@
 "use client";
 
-import { AnimatePresence, motion } from "motion/react";
-import { useState } from "react";
-import { ArrowUpRight, Check, Loader2 } from "lucide-react";
+import { ArrowRight, Check, Loader2 } from "lucide-react";
+import { useId, useState } from "react";
 import { Button } from "./button";
-import { cn } from "@/lib/utils";
+import { Input, Label, Select, Textarea } from "./field";
 
-export function ContactForm({ topics, className }: { topics: string[]; className?: string }) {
-  const [topic, setTopic] = useState(topics[0]);
-  const [state, setState] = useState<"idle" | "loading" | "ok" | "err">("idle");
-  const [err, setErr] = useState("");
-  const submit = async (e: React.FormEvent<HTMLFormElement>) => {
+type State = { status: "idle" | "sending" | "sent" | "error"; message?: string };
+
+/** Contact form for partners and investors. Posts to /api/contact (honeypot-protected). */
+export function ContactForm({ topics, submitLabel = "Send message" }: { topics: string[]; submitLabel?: string }) {
+  const id = useId();
+  const [state, setState] = useState<State>({ status: "idle" });
+
+  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const fd = new FormData(e.currentTarget);
-    setState("loading");
-    const r = await fetch("/api/contact", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...Object.fromEntries(fd.entries()), topic }),
-    });
-    if (r.ok) setState("ok");
-    else {
-      const j = await r.json().catch(() => ({}));
-      setErr(j.error ?? "Something went wrong.");
-      setState("err");
+    const form = e.currentTarget;
+    const data = Object.fromEntries(new FormData(form));
+    setState({ status: "sending" });
+    try {
+      const r = await fetch("/api/contact", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
+      const j = (await r.json().catch(() => ({}))) as { error?: string };
+      if (!r.ok) throw new Error(j.error ?? "Something went wrong. Please try again.");
+      setState({ status: "sent" });
+      form.reset();
+    } catch (err) {
+      setState({ status: "error", message: (err as Error).message });
     }
-  };
-  const field =
-    "peer w-full rounded-2xl border border-white/10 bg-white/[0.03] px-4 pb-2.5 pt-6 text-[15px] text-fg outline-none transition-colors placeholder-transparent focus:border-violet/70 focus:bg-white/[0.05]";
-  const label = "pointer-events-none absolute left-4 top-2 text-[11px] text-fg-3 transition-all peer-placeholder-shown:top-4 peer-placeholder-shown:text-[15px] peer-focus:top-2 peer-focus:text-[11px] peer-focus:text-violet";
+  }
+
+  if (state.status === "sent") {
+    return (
+      <div className="card flex min-h-80 flex-col items-center justify-center p-8 text-center" role="status">
+        <span className="grid h-14 w-14 place-items-center rounded-full bg-volt text-volt-ink">
+          <Check size={26} strokeWidth={2.6} />
+        </span>
+        <h3 className="display mt-6 text-3xl">Message received.</h3>
+        <p className="mt-3 max-w-sm text-muted">Thanks — the team replies within one business day.</p>
+        <Button variant="secondary" size="sm" className="mt-6" onClick={() => setState({ status: "idle" })}>
+          Send another
+        </Button>
+      </div>
+    );
+  }
+
+  const sending = state.status === "sending";
   return (
-    <div className={cn("glass-strong relative overflow-hidden rounded-[28px] p-6 md:p-8", className)}>
-      <AnimatePresence mode="wait">
-        {state === "ok" ? (
-          <motion.div key="ok" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} className="grid min-h-[380px] place-items-center text-center">
-            <div>
-              <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 260, damping: 14 }} className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-[linear-gradient(135deg,#8b7cff,#3ee6e0)] text-void">
-                <Check size={30} strokeWidth={2.5} />
-              </motion.div>
-              <div className="display mt-5 text-3xl">Message received.</div>
-              <p className="mt-2 text-fg-2">The ChessCast team will reply within one business day.</p>
-            </div>
-          </motion.div>
-        ) : (
-          <motion.form key="form" onSubmit={submit} className="space-y-3" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-            <div className="flex flex-wrap gap-2 pb-2">
-              {topics.map((t) => (
-                <button
-                  type="button"
-                  key={t}
-                  onClick={() => setTopic(t)}
-                  className={cn("relative rounded-full px-4 py-2 text-sm transition-colors", topic === t ? "text-void" : "text-fg-2 hover:text-fg")}
-                >
-                  {topic === t && <motion.span layoutId="topic-pill" className="absolute inset-0 rounded-full bg-fg" transition={{ type: "spring", stiffness: 400, damping: 32 }} />}
-                  {topic !== t && <span className="absolute inset-0 rounded-full border border-white/10" />}
-                  <span className="relative">{t}</span>
-                </button>
-              ))}
-            </div>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="relative">
-                <input id="cf-name" name="name" required placeholder="Full name" className={field} />
-                <label htmlFor="cf-name" className={label}>Full name</label>
-              </div>
-              <div className="relative">
-                <input id="cf-email" name="email" type="email" required placeholder="Email" className={field} />
-                <label htmlFor="cf-email" className={label}>Work email</label>
-              </div>
-            </div>
-            <div className="relative">
-              <input id="cf-company" name="company" placeholder="Company" className={field} />
-              <label htmlFor="cf-company" className={label}>Company / organization</label>
-            </div>
-            <div className="relative">
-              <textarea id="cf-msg" name="message" required minLength={10} rows={5} placeholder="Message" className={cn(field, "resize-none")} />
-              <label htmlFor="cf-msg" className={label}>What would you like to build with ChessCast?</label>
-            </div>
-            <input name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
-            {state === "err" && <p className="text-sm text-rose">{err}</p>}
-            <Button type="submit" size="lg" className="w-full" disabled={state === "loading"}>
-              {state === "loading" ? <Loader2 size={18} className="animate-spin" /> : null} Send to the team <ArrowUpRight size={16} />
-            </Button>
-          </motion.form>
-        )}
-      </AnimatePresence>
-    </div>
+    <form onSubmit={onSubmit} className="card grid gap-4 p-6 sm:grid-cols-2 sm:p-8" noValidate={false}>
+      <div>
+        <Label htmlFor={`${id}-name`}>Name</Label>
+        <Input id={`${id}-name`} name="name" required autoComplete="name" placeholder="Ada Lovelace" maxLength={120} />
+      </div>
+      <div>
+        <Label htmlFor={`${id}-email`}>Work email</Label>
+        <Input id={`${id}-email`} name="email" type="email" required autoComplete="email" placeholder="you@company.com" inputMode="email" />
+      </div>
+      <div>
+        <Label htmlFor={`${id}-company`}>
+          Company <span className="font-normal text-faint">(optional)</span>
+        </Label>
+        <Input id={`${id}-company`} name="company" autoComplete="organization" placeholder="Company or club" maxLength={160} />
+      </div>
+      <div>
+        <Label htmlFor={`${id}-topic`}>Topic</Label>
+        <Select id={`${id}-topic`} name="topic" defaultValue={topics[0]}>
+          {topics.map((t) => (
+            <option key={t}>{t}</option>
+          ))}
+        </Select>
+      </div>
+      <div className="sm:col-span-2">
+        <Label htmlFor={`${id}-message`}>Message</Label>
+        <Textarea id={`${id}-message`} name="message" required minLength={10} maxLength={4000} placeholder="Tell us what you have in mind…" />
+      </div>
+      {/* Honeypot: hidden from people, tempting for bots. */}
+      <div className="hidden" aria-hidden="true">
+        <label>
+          Website
+          <input name="website" tabIndex={-1} autoComplete="off" />
+        </label>
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-4 sm:col-span-2">
+        <p className="text-[13px] text-faint" role={state.status === "error" ? "alert" : undefined}>
+          {state.status === "error" ? <span className="text-live">{state.message}</span> : "We only use your details to reply."}
+        </p>
+        <Button type="submit" disabled={sending}>
+          {sending ? <Loader2 size={16} className="animate-spin" /> : null}
+          {sending ? "Sending…" : submitLabel}
+          {!sending && <ArrowRight size={16} />}
+        </Button>
+      </div>
+    </form>
   );
 }

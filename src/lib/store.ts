@@ -8,7 +8,8 @@ import { uid } from "./utils";
 export type Order = {
   id: string;
   label: string;
-  amount: number; // USD cents
+  /** USD cents */
+  amount: number;
   coins: number;
   createdAt: number;
   provider: "stripe" | "demo";
@@ -23,12 +24,7 @@ export type Clip = {
   fen: string;
 };
 
-export type Toast = {
-  id: string;
-  title: string;
-  body?: string;
-  tone?: "lime" | "pink" | "cyan" | "neutral";
-};
+export type Verdict = "guilty" | "innocent";
 
 type WalletState = {
   username: string;
@@ -37,7 +33,7 @@ type WalletState = {
   planRenewsAt: number | null;
   orders: Order[];
   clips: Clip[];
-  courtVotes: Record<string, "guilty" | "innocent">;
+  courtVotes: Record<string, Verdict>;
   royaleRegistered: boolean;
   processedSessions: string[];
   setUsername: (name: string) => void;
@@ -47,10 +43,15 @@ type WalletState = {
   setPlan: (plan: PlanId, cycle: "monthly" | "yearly") => void;
   addClip: (c: Omit<Clip, "id" | "createdAt">) => void;
   removeClip: (id: string) => void;
-  vote: (caseId: string, v: "guilty" | "innocent") => void;
+  vote: (caseId: string, v: Verdict) => void;
   registerRoyale: () => void;
 };
 
+/**
+ * The browser wallet. For guests it is the source of truth; for signed-in users the server
+ * wallet overwrites `coins` and `plan` (see `useAccount.refresh`).
+ * The storage key and shape are stable so existing visitors keep their balance.
+ */
 export const useWallet = create<WalletState>()(
   persist(
     (set, get) => ({
@@ -84,8 +85,7 @@ export const useWallet = create<WalletState>()(
           plan,
           planRenewsAt: plan === "free" ? null : Date.now() + (cycle === "yearly" ? 365 : 30) * 86400_000,
         }),
-      addClip: (c) =>
-        set({ clips: [{ ...c, id: uid("clip"), createdAt: Date.now() }, ...get().clips].slice(0, 40) }),
+      addClip: (c) => set({ clips: [{ ...c, id: uid("clip"), createdAt: Date.now() }, ...get().clips].slice(0, 40) }),
       removeClip: (id) => set({ clips: get().clips.filter((c) => c.id !== id) }),
       vote: (caseId, v) => set({ courtVotes: { ...get().courtVotes, [caseId]: v } }),
       registerRoyale: () => set({ royaleRegistered: true }),
@@ -98,6 +98,11 @@ export const useWallet = create<WalletState>()(
   ),
 );
 
+export type ToastTone = "success" | "danger" | "chaos" | "neutral";
+export type Toast = { id: string; title: string; body?: string; tone?: ToastTone };
+
+export type CheckoutTarget = { kind: "coin" | "plan"; id: string; cycle?: "monthly" | "yearly" };
+
 type UIState = {
   commandOpen: boolean;
   setCommandOpen: (v: boolean) => void;
@@ -106,8 +111,8 @@ type UIState = {
   toasts: Toast[];
   toast: (t: Omit<Toast, "id">) => void;
   dismiss: (id: string) => void;
-  checkout: null | { kind: "coin" | "plan"; id: string; cycle?: "monthly" | "yearly" };
-  openCheckout: (c: UIState["checkout"]) => void;
+  checkout: CheckoutTarget | null;
+  openCheckout: (c: CheckoutTarget | null) => void;
 };
 
 export const useUI = create<UIState>()((set, get) => ({
@@ -118,8 +123,8 @@ export const useUI = create<UIState>()((set, get) => ({
   toasts: [],
   toast: (t) => {
     const id = uid("t");
-    set({ toasts: [...get().toasts, { ...t, id }].slice(-4) });
-    setTimeout(() => get().dismiss(id), 4200);
+    set({ toasts: [...get().toasts, { ...t, id }].slice(-3) });
+    setTimeout(() => get().dismiss(id), 4500);
   },
   dismiss: (id) => set({ toasts: get().toasts.filter((x) => x.id !== id) }),
   checkout: null,

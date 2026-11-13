@@ -1,4 +1,4 @@
-import { Chess, type Move, type PieceSymbol, type Square } from "chess.js";
+import { Chess, type Move, type PieceSymbol } from "chess.js";
 
 /** Piece values (centipawns). */
 export const PIECE_VALUE: Record<PieceSymbol, number> = {
@@ -132,16 +132,3 @@ export function randomMove(fen: string): Move | null {
 }
 
 export const FILES = ["a", "b", "c", "d", "e", "f", "g", "h"] as const;
-
-export function squareToXZ(sq: Square): [number, number] {
-  const f = sq.charCodeAt(0) - 97;
-  const r = Number(sq[1]) - 1;
-  return [f - 3.5, 3.5 - r];
-}
-
-export function xzToSquare(x: number, z: number): Square | null {
-  const f = Math.round(x + 3.5);
-  const r = Math.round(3.5 - z);
-  if (f < 0 || f > 7 || r < 0 || r > 7) return null;
-  return `${FILES[f]}${r + 1}` as Square;
-}

@@ -1,55 +1,43 @@
 import type { Metadata, Viewport } from "next";
-import "@fontsource-variable/inter";
-import "@fontsource-variable/mona-sans/standard.css";
-import "@fontsource/instrument-serif/400.css";
-import "@fontsource/instrument-serif/400-italic.css";
+import "@fontsource-variable/geist";
 import "@fontsource-variable/geist-mono";
+import "@fontsource-variable/bricolage-grotesque/wdth.css";
 import "./globals.css";
-import { Providers } from "@/components/layout/providers";
-import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
+import { Header } from "@/components/layout/header";
+import { Overlays } from "@/components/layout/providers";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title: {
-    default: "ChessCast — Every game deserves a stage",
-    template: "%s · ChessCast",
-  },
+  title: { default: `${site.name} — ${site.tagline}`, template: `%s · ${site.name}` },
   description: site.description,
-  keywords: ["chess", "live chess", "AI commentary", "Chaos Cards", "Chess Royale", "Chess Court", "chess streaming", "entertainment"],
+  applicationName: site.name,
   openGraph: {
-    title: "ChessCast — Every game deserves a stage",
+    type: "website",
+    siteName: site.name,
+    title: `${site.name} — ${site.tagline}`,
     description: site.description,
     url: site.url,
-    siteName: "ChessCast",
-    locale: "en_US",
-    type: "website",
   },
-  twitter: { card: "summary_large_image", title: "ChessCast", description: site.description },
-  icons: { icon: "/icon.svg" },
+  twitter: { card: "summary_large_image", title: `${site.name} — ${site.tagline}`, description: site.description },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#04040a",
+  themeColor: "#08090a",
+  colorScheme: "dark",
   width: "device-width",
   initialScale: 1,
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body className="min-h-dvh text-fg antialiased">
-        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[300] focus:rounded-full focus:bg-fg focus:px-4 focus:py-2 focus:text-void">
-          Skip to content
-        </a>
-        <Providers>
-          <Navbar />
-          <main id="main" className="relative">
-            {children}
-          </main>
-          <Footer />
-        </Providers>
+    <html lang="en">
+      <body>
+        <Header />
+        <main id="main">{children}</main>
+        <Footer />
+        <Overlays />
       </body>
     </html>
   );

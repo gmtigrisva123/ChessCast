@@ -1,38 +1,28 @@
 "use client";
 
-import dynamic from "next/dynamic";
-import { useEffect, type ReactNode } from "react";
-import { MotionConfig } from "motion/react";
-import { SmoothScroll } from "./smooth-scroll";
-import { Cursor } from "../ui/cursor";
-import { Toaster } from "../commerce/toaster";
-import { WalletDrawer } from "../commerce/wallet-drawer";
-import { CheckoutModal } from "../commerce/checkout-modal";
-import { AccountSync } from "../commerce/account-sync";
-import { Preloader } from "./preloader";
+import { useEffect } from "react";
+import { useAccount } from "@/lib/account";
+import { Toaster } from "../ui/toaster";
+import { CheckoutModal } from "./checkout-modal";
 import { CommandMenu } from "./command-menu";
-import { liquidSupported } from "../ui/liquid-glass";
+import { WalletDrawer } from "./wallet-drawer";
 
-const Ambient = dynamic(() => import("../gl/ambient"), { ssr: false });
-
-export function Providers({ children }: { children: ReactNode }) {
+/** App-wide overlays, plus the account sync (on load and whenever the tab regains focus). */
+export function Overlays() {
+  const refresh = useAccount((s) => s.refresh);
   useEffect(() => {
-    if (liquidSupported()) document.documentElement.classList.add("lg-on");
-  }, []);
+    refresh();
+    const onFocus = () => refresh();
+    window.addEventListener("focus", onFocus);
+    return () => window.removeEventListener("focus", onFocus);
+  }, [refresh]);
+
   return (
-    <MotionConfig reducedMotion="user">
-      <SmoothScroll>
-        <Ambient />
-        <Preloader />
-        {children}
-        <Cursor />
-        <Toaster />
-        <WalletDrawer />
-        <CheckoutModal />
-        <AccountSync />
-        <CommandMenu />
-        <div className="grain" aria-hidden />
-      </SmoothScroll>
-    </MotionConfig>
+    <>
+      <WalletDrawer />
+      <CheckoutModal />
+      <CommandMenu />
+      <Toaster />
+    </>
   );
 }

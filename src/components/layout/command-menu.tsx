@@ -1,135 +1,129 @@
 "use client";
 
-import { AnimatePresence, motion } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowRight, Coins, Crown, Gavel, Handshake, Home, LineChart, Search, Swords, Trophy, Wallet } from "lucide-react";
+import { Coins, CornerDownLeft, Gavel, Handshake, LineChart, Radio, Search, Swords, Tag, Trophy, type LucideIcon } from "lucide-react";
 import { useUI } from "@/lib/store";
 import { cn } from "@/lib/utils";
+import { Modal } from "../ui/modal";
 
-type Item = { id: string; label: string; hint: string; icon: typeof Home; run: () => void; group: string };
+type Command = { id: string; label: string; hint: string; icon: LucideIcon; keywords?: string; run: (go: (href: string) => void) => void };
+
+const COMMANDS: Command[] = [
+  { id: "live", label: "Watch the Arena", hint: "Live game with AI hosts", icon: Radio, keywords: "live stream watch", run: (go) => go("/live") },
+  { id: "play", label: "Play the bot", hint: "Take the white pieces", icon: Swords, keywords: "play game bot", run: (go) => go("/live?mode=play") },
+  { id: "royale", label: "Chess Royale", hint: "100 players, one crown", icon: Trophy, keywords: "battle tournament", run: (go) => go("/royale") },
+  { id: "court", label: "Chess Court", hint: "Vote on this week's cases", icon: Gavel, keywords: "jury vote case", run: (go) => go("/court") },
+  { id: "pricing", label: "Pricing", hint: "Memberships and coin packs", icon: Tag, keywords: "plans price buy", run: (go) => go("/pricing") },
+  { id: "wallet", label: "Open wallet", hint: "Balance, clips and orders", icon: Coins, keywords: "coins balance top up", run: () => useUI.getState().setWalletOpen(true) },
+  { id: "partners", label: "Partners & API", hint: "Sponsorship and licensing", icon: Handshake, keywords: "b2b api sponsor", run: (go) => go("/partners") },
+  { id: "investors", label: "Investors", hint: "Seed round", icon: LineChart, keywords: "invest deck", run: (go) => go("/investors") },
+];
 
 export function CommandMenu() {
   const open = useUI((s) => s.commandOpen);
   const setOpen = useUI((s) => s.setCommandOpen);
-  const setWallet = useUI((s) => s.setWalletOpen);
-  const openCheckout = useUI((s) => s.openCheckout);
   const router = useRouter();
   const [q, setQ] = useState("");
-  const [idx, setIdx] = useState(0);
+  const [index, setIndex] = useState(0);
   const input = useRef<HTMLInputElement>(null);
-
-  const items = useMemo<Item[]>(() => {
-    const go = (href: string) => () => router.push(href);
-    return [
-      { id: "home", label: "Home", hint: "/", icon: Home, run: go("/"), group: "Go to" },
-      { id: "live", label: "Live Arena", hint: "/live", icon: Swords, run: go("/live"), group: "Go to" },
-      { id: "royale", label: "Chess Royale", hint: "/royale", icon: Trophy, run: go("/royale"), group: "Go to" },
-      { id: "court", label: "Chess Court", hint: "/court", icon: Gavel, run: go("/court"), group: "Go to" },
-      { id: "pricing", label: "Pricing", hint: "/pricing", icon: Coins, run: go("/pricing"), group: "Go to" },
-      { id: "partners", label: "Partners & API", hint: "/partners", icon: Handshake, run: go("/partners"), group: "Go to" },
-      { id: "investors", label: "Investors", hint: "/investors", icon: LineChart, run: go("/investors"), group: "Go to" },
-      { id: "wallet", label: "Open coin wallet", hint: "Wallet", icon: Wallet, run: () => setWallet(true), group: "Actions" },
-      { id: "buy", label: "Buy 650 coins", hint: "$4.99", icon: Coins, run: () => openCheckout({ kind: "coin", id: "fan" }), group: "Actions" },
-      { id: "pro", label: "Upgrade to Fan Pro", hint: "$3.99/mo", icon: Crown, run: () => openCheckout({ kind: "plan", id: "pro", cycle: "monthly" }), group: "Actions" },
-    ];
-  }, [router, setWallet, openCheckout]);
-
-  const filtered = items.filter((i) => (i.label + i.hint).toLowerCase().includes(q.toLowerCase()));
+  const list = useRef<HTMLUListElement>(null);
 
   useEffect(() => {
-    const k = (e: KeyboardEvent) => {
+    const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         setOpen(!useUI.getState().commandOpen);
       }
-      if (e.key === "Escape") setOpen(false);
     };
-    window.addEventListener("keydown", k);
-    return () => window.removeEventListener("keydown", k);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
   }, [setOpen]);
 
   useEffect(() => {
     if (open) {
       setQ("");
-      setIdx(0);
-      setTimeout(() => input.current?.focus(), 30);
+      setIndex(0);
+      requestAnimationFrame(() => input.current?.focus());
     }
   }, [open]);
 
-  const run = (i: Item) => {
+  const results = useMemo(() => {
+    const s = q.trim().toLowerCase();
+    if (!s) return COMMANDS;
+    return COMMANDS.filter((c) => `${c.label} ${c.hint} ${c.keywords ?? ""}`.toLowerCase().includes(s));
+  }, [q]);
+
+  useEffect(() => {
+    list.current?.querySelector<HTMLElement>(`[data-index="${index}"]`)?.scrollIntoView({ block: "nearest" });
+  }, [index]);
+
+  const run = (c: Command) => {
     setOpen(false);
-    i.run();
+    c.run((href) => router.push(href));
   };
 
-  let lastGroup = "";
   return (
-    <AnimatePresence>
-      {open && (
-        <motion.div className="fixed inset-0 z-[95] flex items-start justify-center px-4 pt-[14vh]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-          <div className="absolute inset-0 bg-void/70 backdrop-blur-md" onClick={() => setOpen(false)} />
-          <motion.div
-            role="dialog"
-            aria-label="Command menu"
-            className="glass-strong relative w-full max-w-xl overflow-hidden rounded-3xl"
-            initial={{ y: -16, scale: 0.97, filter: "blur(8px)" }}
-            animate={{ y: 0, scale: 1, filter: "blur(0px)", transitionEnd: { filter: "none" } }}
-            exit={{ y: -10, scale: 0.98, opacity: 0 }}
-            transition={{ type: "spring", stiffness: 380, damping: 32, filter: { type: "tween", duration: 0.45, ease: "easeOut" } }}
-          >
-            <div className="flex items-center gap-3 border-b border-white/[0.07] px-5">
-              <Search size={18} className="text-fg-3" />
-              <input
-                ref={input}
-                value={q}
-                onChange={(e) => {
-                  setQ(e.target.value);
-                  setIdx(0);
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === "ArrowDown") {
-                    e.preventDefault();
-                    setIdx((i) => Math.min(filtered.length - 1, i + 1));
-                  } else if (e.key === "ArrowUp") {
-                    e.preventDefault();
-                    setIdx((i) => Math.max(0, i - 1));
-                  } else if (e.key === "Enter" && filtered[idx]) run(filtered[idx]);
-                }}
-                placeholder="Jump to a page, buy coins, upgrade…"
-                className="h-14 flex-1 bg-transparent text-[15px] outline-none placeholder:text-fg-3"
-                aria-label="Search commands"
-              />
-              <span className="rounded-md border border-white/10 px-1.5 py-0.5 font-mono text-[10px] text-fg-3">ESC</span>
-            </div>
-            <div className="max-h-[50vh] overflow-y-auto p-2" data-lenis-prevent>
-              {filtered.length === 0 && <div className="px-4 py-10 text-center text-sm text-fg-3">Nothing found for “{q}”.</div>}
-              {filtered.map((it, i) => {
-                const header = it.group !== lastGroup ? it.group : null;
-                lastGroup = it.group;
-                const Icon = it.icon;
-                return (
-                  <div key={it.id}>
-                    {header && <div className="kicker px-3 pb-1 pt-3 text-[10px] text-fg-3">{header}</div>}
-                    <button
-                      onMouseEnter={() => setIdx(i)}
-                      onClick={() => run(it)}
-                      className={cn("relative flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left text-[14px] transition-colors", idx === i ? "text-fg" : "text-fg-2")}
-                    >
-                      {idx === i && <motion.span layoutId="cmd-active" className="absolute inset-0 rounded-2xl bg-white/[0.07]" transition={{ type: "spring", stiffness: 500, damping: 36 }} />}
-                      <span className="relative grid h-8 w-8 place-items-center rounded-xl bg-white/[0.05] ring-1 ring-white/10">
-                        <Icon size={15} />
-                      </span>
-                      <span className="relative flex-1">{it.label}</span>
-                      <span className="relative font-mono text-[11px] text-fg-3">{it.hint}</span>
-                      {idx === i && <ArrowRight size={14} className="relative text-violet" />}
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+    <Modal open={open} onClose={() => setOpen(false)} label="Command menu" variant="top" width={560}>
+      <div className="flex items-center gap-3 border-b border-line px-4">
+        <Search size={17} className="shrink-0 text-faint" />
+        <input
+          ref={input}
+          value={q}
+          onChange={(e) => {
+            setQ(e.target.value);
+            setIndex(0);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "ArrowDown") {
+              e.preventDefault();
+              setIndex((i) => Math.min(results.length - 1, i + 1));
+            } else if (e.key === "ArrowUp") {
+              e.preventDefault();
+              setIndex((i) => Math.max(0, i - 1));
+            } else if (e.key === "Enter" && results[index]) {
+              e.preventDefault();
+              run(results[index]);
+            }
+          }}
+          role="combobox"
+          aria-expanded="true"
+          aria-controls="command-list"
+          aria-activedescendant={results[index] ? `cmd-${results[index].id}` : undefined}
+          aria-label="Search pages and actions"
+          placeholder="Where to?"
+          className="h-14 w-full bg-transparent text-[16px] placeholder:text-faint focus:outline-none"
+        />
+        <kbd className="shrink-0 rounded-md border border-line px-1.5 py-0.5 font-mono text-[11px] text-faint">esc</kbd>
+      </div>
+      <ul ref={list} id="command-list" role="listbox" aria-label="Results" className="max-h-[52vh] overflow-y-auto p-2">
+        {results.length === 0 && <li className="px-3 py-8 text-center text-[14.5px] text-muted">Nothing matches “{q}”.</li>}
+        {results.map((c, i) => {
+          const Icon = c.icon;
+          const on = i === index;
+          return (
+            <li
+              key={c.id}
+              id={`cmd-${c.id}`}
+              role="option"
+              aria-selected={on}
+              data-index={i}
+              onMouseMove={() => setIndex(i)}
+              onClick={() => run(c)}
+              className={cn("flex cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5", on && "bg-white/[0.08]")}
+            >
+              <span className={cn("grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-line", on ? "bg-volt text-volt-ink" : "text-muted")}>
+                <Icon size={16} />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[14.5px] font-medium">{c.label}</span>
+                <span className="block truncate text-[13px] text-faint">{c.hint}</span>
+              </span>
+              {on && <CornerDownLeft size={14} className="shrink-0 text-faint" />}
+            </li>
+          );
+        })}
+      </ul>
+    </Modal>
   );
 }

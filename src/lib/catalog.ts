@@ -16,10 +16,8 @@ export type ChaosCard = {
   description: string;
   cost: number;
   rarity: "Common" | "Rare" | "Epic" | "Legendary";
+  /** Signature colour of the card (used for its glow, icon and badge). */
   accent: string;
-  /** Gradient pair used to tint the card */
-  tint: [string, string];
-  icon: "fog" | "dice" | "swap" | "freeze" | "spotlight" | "quake";
   durationLabel: string;
 };
 
@@ -31,9 +29,7 @@ export const CHAOS_CARDS: ChaosCard[] = [
     description: "Three middle ranks vanish under fog for six moves. Both players fight half blind.",
     cost: 50,
     rarity: "Common",
-    accent: "#7cc4ff",
-    tint: ["#4d8dff", "#3ee6e0"],
-    icon: "fog",
+    accent: "#8fd3ff",
     durationLabel: "6 moves",
   },
   {
@@ -43,9 +39,7 @@ export const CHAOS_CARDS: ChaosCard[] = [
     description: "The next move of the side to play is picked at random from every legal move. Pray.",
     cost: 80,
     rarity: "Rare",
-    accent: "#b5a8ff",
-    tint: ["#8b7cff", "#4d8dff"],
-    icon: "dice",
+    accent: "#b8a4ff",
     durationLabel: "1 move",
   },
   {
@@ -55,9 +49,7 @@ export const CHAOS_CARDS: ChaosCard[] = [
     description: "A knight and a bishop of the side to play trade places. Every plan is suddenly wrong.",
     cost: 120,
     rarity: "Epic",
-    accent: "#ff8fb4",
-    tint: ["#ff6b9a", "#8b7cff"],
-    icon: "swap",
+    accent: "#ff8fc0",
     durationLabel: "Instant",
   },
   {
@@ -67,9 +59,7 @@ export const CHAOS_CARDS: ChaosCard[] = [
     description: "Steals 15 seconds from the clock of the side to play. Time pressure, maximum.",
     cost: 60,
     rarity: "Common",
-    accent: "#9ff3ff",
-    tint: ["#3ee6e0", "#c7fff7"],
-    icon: "freeze",
+    accent: "#7ef0e4",
     durationLabel: "−15 sec",
   },
   {
@@ -79,9 +69,7 @@ export const CHAOS_CARDS: ChaosCard[] = [
     description: "Forces all three AI hosts to go all-in on the next move. The hype meter doubles.",
     cost: 30,
     rarity: "Common",
-    accent: "#ffd28a",
-    tint: ["#ffc56b", "#ff8a4c"],
-    icon: "spotlight",
+    accent: "#ffd166",
     durationLabel: "1 move",
   },
   {
@@ -91,9 +79,7 @@ export const CHAOS_CARDS: ChaosCard[] = [
     description: "The board quakes — a random pawn of the side to play is shoved one square forward.",
     cost: 200,
     rarity: "Legendary",
-    accent: "#ffa877",
-    tint: ["#ff8a4c", "#ff6b9a"],
-    icon: "quake",
+    accent: "#ff9a5c",
     durationLabel: "Instant",
   },
 ];
@@ -211,7 +197,7 @@ export const B2B_PLANS: B2BPlan[] = [
     price: "From $2,500",
     unit: "/ event",
     description: "Put your brand on an amateur tournament — with an AI host that speaks in your brand's voice.",
-    features: ["Custom AI host in your brand voice", "Logo on the 3D board and overlays", "Branded Chaos Cards", "Reach and viral-clip reporting"],
+    features: ["Custom AI host in your brand voice", "Logo on the board and broadcast overlays", "Branded Chaos Cards", "Reach and viral-clip reporting"],
     cta: "Book a call",
   },
   {
