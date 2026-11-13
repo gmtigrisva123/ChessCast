@@ -44,7 +44,7 @@ export function CommandMenu() {
     if (open) {
       setQ("");
       setIndex(0);
-      requestAnimationFrame(() => input.current?.focus());
+      input.current?.focus();
     }
   }, [open]);
 

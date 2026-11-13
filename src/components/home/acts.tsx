@@ -17,7 +17,7 @@ function VisualAir() {
   return (
     <div className="relative mx-auto w-[58%] max-w-[210px]">
       <FenBoard fen="r1bq1rk1/ppp2ppp/2np1n2/2b1p3/2B1P3/2NP1N2/PPP2PPP/R1BQ1RK1 w - - 0 7" highlight={["c5", "f8"]} className="rounded-xl" label="A game in progress" />
-      <span className="absolute -left-3 -top-3 inline-flex h-6 items-center gap-1.5 rounded-md bg-live px-1.5 text-[10.5px] font-bold tracking-wide text-white shadow-lg">
+      <span className="absolute -left-3 -top-3 inline-flex h-6 items-center gap-1.5 rounded-md bg-live-deep px-1.5 text-[10.5px] font-bold tracking-wide text-white shadow-lg">
         <span className="h-1.5 w-1.5 animate-pulse-dot rounded-full bg-white" /> ON AIR
       </span>
     </div>
@@ -76,10 +76,10 @@ export function Acts() {
           </span>
         }
       />
-      <ol className="mt-14 grid gap-4 lg:grid-cols-3">
+      <ol className="mt-14 grid gap-4 *:min-w-0 lg:grid-cols-3">
         {ACTS.map((a, i) => (
           <Reveal as="li" key={a.n} delay={i * 90} className="card flex flex-col overflow-hidden">
-            <div className="grid h-56 place-items-center border-b border-line bg-ink/40 px-6" aria-hidden="true">
+            <div className="grid h-56 place-items-center border-b border-line bg-ink/40 px-6 *:min-w-0" aria-hidden="true">
               {a.visual}
             </div>
             <div className="flex-1 p-6 sm:p-7">

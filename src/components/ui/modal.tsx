@@ -54,7 +54,7 @@ export function Modal({ open, onClose, label, variant = "center", width, classNa
           className,
         )}
       >
-        {mounted ? children : null}
+        {mounted || open ? children : null}
       </div>
     </dialog>
   );

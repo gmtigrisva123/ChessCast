@@ -100,7 +100,7 @@ export function Modes() {
               <div className="w-[200px] translate-y-8 rounded-[26px] border border-line-strong bg-ink p-2.5 shadow-pop transition-transform duration-500 ease-out-expo group-hover:translate-y-4">
                 <div className="mb-2 flex items-center justify-between px-1 text-[10px] text-faint">
                   <span className="font-mono">0:15</span>
-                  <span className="rounded bg-live px-1 font-bold text-white">CLIP</span>
+                  <span className="rounded bg-live-deep px-1 font-bold text-white">CLIP</span>
                 </div>
                 <FenBoard fen="6k1/5ppp/8/8/8/8/5PPP/3Q2K1 w - - 0 30" highlight={["d1", "d8"]} className="rounded-lg" />
                 <div className="mt-2.5 flex items-start gap-2 px-0.5 pb-3">

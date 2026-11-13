@@ -134,7 +134,7 @@ export function HeroStage() {
       <div className="rounded-[28px] border border-line-strong bg-raise p-3 shadow-pop sm:p-4">
         {/* Broadcast bar */}
         <div className="flex items-center gap-3 px-1 pb-3">
-          <span className="inline-flex h-6 items-center gap-1.5 rounded-md bg-live px-1.5 text-[10.5px] font-bold tracking-wide text-white">
+          <span className="inline-flex h-6 items-center gap-1.5 rounded-md bg-live-deep px-1.5 text-[10.5px] font-bold tracking-wide text-white">
             <span className="h-1.5 w-1.5 animate-pulse-dot rounded-full bg-white" /> LIVE
           </span>
           <span className="min-w-0 truncate text-[13.5px] font-medium">

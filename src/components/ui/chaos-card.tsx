@@ -22,7 +22,7 @@ export function ChaosCard({ card, className, index }: { card: Card; className?: 
   return (
     <article
       className={cn(
-        "group relative flex min-h-[280px] w-full flex-col overflow-hidden rounded-[22px] border border-line bg-panel p-5 transition-transform duration-300 ease-out-expo hover:-translate-y-1.5",
+        "group relative flex h-full min-h-[260px] w-full flex-col overflow-hidden rounded-[22px] border border-line bg-panel p-4 transition-transform duration-300 ease-out-expo hover:-translate-y-1.5 sm:min-h-[280px] sm:p-5",
         className,
       )}
       style={{ "--c": card.accent } as React.CSSProperties}
@@ -41,20 +41,20 @@ export function ChaosCard({ card, className, index }: { card: Card; className?: 
         {index !== undefined && <span className="nums font-mono text-[11px] text-faint">0{index + 1}/06</span>}
       </div>
 
-      <div className="relative mt-auto pt-8">
+      <div className="relative mt-auto pt-6 sm:pt-8">
         <span
-          className="grid h-14 w-14 place-items-center rounded-2xl transition-transform duration-300 ease-spring group-hover:-rotate-6 group-hover:scale-110"
+          className="grid h-12 w-12 place-items-center rounded-2xl transition-transform sm:h-14 sm:w-14 duration-300 ease-spring group-hover:-rotate-6 group-hover:scale-110"
           style={{ background: `color-mix(in srgb, ${card.accent} 16%, transparent)`, color: card.accent, boxShadow: `inset 0 0 0 1px ${card.accent}40` }}
         >
           <ChaosIcon id={card.id} size={26} />
         </span>
-        <h3 className="display mt-5 text-[26px]">{card.name}</h3>
+        <h3 className="display mt-4 text-[21px] sm:mt-5 sm:text-[26px]">{card.name}</h3>
         <p className="mt-2 text-[13.5px] leading-snug text-muted">{card.description}</p>
         <div className="mt-4 flex items-center justify-between border-t border-line pt-3.5 text-[13px]">
           <span className="nums inline-flex items-center gap-1.5 font-semibold">
             <Coin /> {card.cost}
           </span>
-          <span className="font-mono text-[11.5px] text-faint">{card.durationLabel}</span>
+          <span className="font-mono text-[11px] text-faint sm:text-[11.5px]">{card.durationLabel}</span>
         </div>
       </div>
     </article>

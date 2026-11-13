@@ -412,9 +412,11 @@ export function useArena(initialMode: "watch" | "play" = "watch") {
       const g = gameRef.current;
       if (g.over || g.ply === 0) return;
       const side = g.turn;
-      const next = { ...clocksRef.current, [side]: Math.max(0, clocksRef.current[side] - 100) };
+      const prev = clocksRef.current[side];
+      const next = { ...clocksRef.current, [side]: Math.max(0, prev - 100) };
       clocksRef.current = next;
-      setClocks(next);
+      // The clock shows whole seconds, so only re-render when the visible value changes.
+      if (Math.ceil(next[side] / 1000) !== Math.ceil(prev / 1000)) setClocks(next);
       if (next[side] === 0) {
         const winner: Color = side === "w" ? "b" : "w";
         update((s) => ({ ...s, over: { winner, reason: "timeout" } }));

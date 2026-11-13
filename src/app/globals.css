@@ -28,6 +28,8 @@
   --color-volt: #d4ff3f;
   --color-volt-ink: #131800;
   --color-live: #ff5341;
+  /* Deeper red for filled badges: white text on it passes AA (4.7:1). */
+  --color-live-deep: #dc2f1c;
   --color-amber: #ffb347;
   --color-ice: #7cc8ff;
   --color-rose: #ff7ab8;
@@ -412,6 +414,7 @@ dialog.modal[open] {
   opacity: 1;
   transform: none;
 }
+dialog.modal:focus-visible { outline: none; }
 @starting-style {
   dialog.modal[open] {
     opacity: 0;
@@ -451,7 +454,7 @@ dialog.modal[data-variant="drawer"][open] { transform: none; }
 @media (max-width: 639px) {
   dialog.modal[data-variant="drawer"] {
     margin: auto 0 0 0;
-    height: auto;
+    height: fit-content;
     max-height: 92dvh;
     max-width: 100vw;
     transform: translateY(40px);

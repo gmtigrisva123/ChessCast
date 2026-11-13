@@ -2,52 +2,51 @@
 
 > Every game deserves a stage.
 
-The complete website for ChessCast — AI-hosted live chess entertainment. It includes a real-time 3D homepage, a working **Arena** product, the Chess Royale and Chess Court modes, pricing with a checkout flow, a partners/API page and an investors page. The whole interface is in English and prices are in USD.
-
-**Design language — “Aurora Noir v3”:** a deep void-black stage lit by violet–cyan aurora, real refracting **Liquid Glass** UI, crystal and pearl chess pieces, GPU particle sculptures and cinematic post-processing. Type is Mona Sans (variable weight *and* width) with Instrument Serif italics and Geist Mono labels.
+The complete website for ChessCast — AI-hosted live chess entertainment. It includes a product-led homepage with a real game playing in the hero, the working **Arena**, the Chess Royale and Chess Court modes, pricing with a checkout flow, a partners/API page and an investors page. The interface is in English and prices are in USD.
 
 ## Screenshots
 
-| Hero — refracting glass king, depth of field | Manifesto — 16,000-particle knight |
+| Home — a real game plays in the hero | Arena — Fog of War in play |
 | --- | --- |
-| ![Hero](docs/screenshots/01-home-hero.jpg) | ![Manifesto](docs/screenshots/02-home-manifesto-knight.jpg) |
-| **Scroll story — crystal board, Fog of War** | **Arena — live studio** |
-| ![Story](docs/screenshots/05-home-story-chaos.jpg) | ![Arena](docs/screenshots/13-live-arena.jpg) |
+| ![Home](docs/screenshots/01-home.jpg) | ![Arena](docs/screenshots/05-arena.jpg) |
+| **The hosts** | **Chaos Cards** |
+| ![Hosts](docs/screenshots/02-hosts.jpg) | ![Chaos Cards](docs/screenshots/03-chaos-cards.jpg) |
+| **Chess Court** | **Pricing** |
+| ![Court](docs/screenshots/06-court.jpg) | ![Pricing](docs/screenshots/07-pricing.jpg) |
 
-Every screenshot (desktop and mobile) is in [`docs/screenshots/`](docs/screenshots).
+More in [`docs/screenshots/`](docs/screenshots), including the phone layouts.
 
-## Graphics
+## Design — “On Air”
 
-- **Liquid Glass** — real backdrop refraction in Chromium: every glass element (navbar, Arena HUD, hero cards, Chaos dock) builds its own SVG displacement map from its exact size and corner radius, with RGB dispersion along the rim. Other browsers get a frosted-glass fallback.
-- **Hero** — a king in `MeshTransmissionMaterial` (refraction, chromatic aberration, iridescence) on a glowing halo, orbiting pearl and crystal pieces, floating glass shards, bloom + depth of field + vignette, mouse parallax and scroll choreography.
-- **Ambient WebGL** — a full-screen GLSL aurora (simplex-noise flow fields) behind the whole site.
-- **Manifesto** — 16,000 GPU particles sampled from the piece meshes (`MeshSurfaceSampler`) morph nebula → king → knight → queen as you scroll, scattering through a simplex-noise flow field between shapes.
-- **Scroll story** — a pinned three-act 3D scene: host orbs, a glass Chaos Card dropping onto a crystal board with Fog of War, a mirror-reflective floor.
-- **Voices** — a shader-driven voice orb per AI host. **Final CTA** — a hyperspace warp shader.
-- **Type & motion** — variable-font proximity headlines, text scramble, scroll-velocity marquees, holographic foil cards, magnetic buttons, Lenis smooth scrolling, blur-to-sharp transitions.
-- **Performance** — `PerformanceMonitor` drops resolution and heavy effects on slow GPUs; pages pause rendering when off-screen. Append `?hq` to force the high-quality path or `?lq` to force the light path.
+A broadcast look built for speed and legibility:
+
+- **Ink stage, ivory type, one volt accent.** The only other hues are the three host colours and the six Chaos Card colours, and they always mean something.
+- **Type:** Bricolage Grotesque (display, slightly condensed), Geist (text), Geist Mono (labels, clocks, notation). All self-hosted.
+- **A crisp 2D board** with an original piece set drawn for this project. Pieces keep stable ids, so every move is a GPU-friendly CSS transform — no canvas, no WebGL, no loading screen.
+- **Accessible by default:** native `<dialog>` modals (focus trap, Esc, inert background), native `<details>` FAQs, visible focus rings, a skip link, labelled controls, keyboard-playable board, `prefers-reduced-motion` respected everywhere, auto-playing demos can be paused.
+- **Responsive:** one layout system from 360px phones to wide desktops; the Arena re-flows from three columns to a board with tabbed panels.
 
 ## Pages
 
 | Route | What's there |
 | --- | --- |
-| `/` | Hero, manifesto particle morph, pinned 3D story, live games rail (real mini boards), feature bento with live demos, Chaos Card deck, host voice studio, pricing, final call to action. |
-| `/live` | **Arena** studio: orbitable 3D board (pearl or crystal piece set), two bots playing real chess (minimax engine), three AI hosts with distinct personalities and speech, a Liquid Glass dock of six Chaos Cards that really change the game, hype meter, tips for roasts, chat, automatic highlight clips, and **Play the bot** mode. |
-| `/royale` | Chess Royale: season countdown, reserve a seat, a 100-player circular arena that shrinks round by round. |
-| `/court` | Chess Court: case files, a trial dialogue between an AI prosecutor and defender, verdict timer, jury voting with coin rewards. |
-| `/pricing` | Memberships (Spectator / Fan Pro / Chaos Lord, monthly–yearly), Chaos Coin packs, per-card prices, FAQ. |
-| `/partners` | B2B: tournament sponsorship, License / API (code sample, live webhook stream), contact form. |
-| `/investors` | Seed round card, thesis, TAM/SAM/SOM rings, five revenue streams, roadmap, use-of-funds donut, team, pitch-deck request form. |
+| `/` | Hero with a live, engine-played game called by the hosts (try three Chaos Cards for free), host ticker, how the show works, the three hosts with sample lines and voices, the Chaos Card deck, modes, memberships, FAQ. |
+| `/live` | **Arena**: two bots play real chess (minimax engine), three AI hosts comment with distinct personalities (optional speech), six Chaos Cards that really change the game, hype meter, evaluation bar, chat, tips for roasts, automatic highlight clips, and **Play the bot** mode (`/live?mode=play`). |
+| `/royale` | Chess Royale: season countdown, reserve a seat, a 100-player knockout simulation. |
+| `/court` | Chess Court: case files, prosecution and defence, the exhibit position, jury voting with a one-time coin reward per case. |
+| `/pricing` | Memberships (monthly / yearly), Chaos Coin packs, per-card prices, FAQ. |
+| `/partners` | Sponsorship, licence / API (code sample, live webhook stream), contact form. |
+| `/investors` | Seed round card, thesis, market, five revenue streams, roadmap, use of funds, team, pitch-deck request form. |
+| `/login`, `/checkout/success`, `/terms`, `/privacy` | Magic-link sign-in, payment confirmation, legal. |
 
-Also: ⌘K command menu, floating Liquid Glass navbar, coin wallet drawer, checkout modal, toasts, intro preloader, custom lens cursor.
+Everywhere: ⌘K command menu, wallet drawer (balance, top-up, clips, orders, display name), checkout dialog, toasts.
 
 ## Stack
 
 - **Next.js 16** (App Router, Turbopack) · **React 19** · **TypeScript**
-- **Three.js + React Three Fiber + Drei + Postprocessing**, custom GLSL shaders (lighting is built in code, no external HDR downloads)
-- **Motion** for animation and transitions · **Lenis** for smooth scrolling
-- **Tailwind CSS v4** · **Zustand** (wallet, UI state) · **chess.js** (rules)
-- **Stripe Checkout** (payments, USD) · **Claude API** (optional live AI commentary) · **Resend** (optional form email)
+- **Tailwind CSS v4** (design tokens in `src/app/globals.css`) · **Motion** (toasts only) · **Lucide** icons
+- **Zustand** (wallet, UI state) · **chess.js** (rules)
+- **Stripe Checkout** (payments, USD) · **Supabase** (optional accounts and server wallet) · **Claude API** (optional live AI commentary) · **Resend** (optional form email)
 
 ## Run locally
 
@@ -95,20 +94,23 @@ The app deploys to Cloudflare Workers through `@opennextjs/cloudflare` (`npm run
 
 ```
 src/
-  app/                 # routes + API (checkout, webhook, commentary, contact, waitlist)
+  app/                 # routes + API (checkout, webhook, commentary, contact, waitlist, wallet)
+    globals.css        # design tokens, board, dialogs
   components/
-    gl/                # GLSL: ambient aurora, particle morph, voice orb, warp
-    three/             # 3D board, procedural pieces, lighting, hero & story scenes
-    arena/             # Live page logic + UI
+    chess/             # Board, FenBoard, the piece set
+    arena/             # live game hook + Arena UI (panels, Chaos Cards, chat, tips)
     home/              # homepage sections
-    commerce/          # wallet, checkout, plans
-    royale/ court/ partners/ investors/ pricing/
-    ui/                # Liquid Glass, proximity text, scramble, marquee, cursor, cards…
+    layout/            # header, footer, wallet drawer, checkout, command menu
+    pricing/ royale/ court/ partners/
+    ui/                # buttons, modal, toasts, FAQ, form fields, host avatar, Chaos Card…
+  hooks/               # hydration + media-query helpers
   lib/
     catalog.ts         # single source of truth for prices, plans, Chaos Cards
     hosts.ts           # the three AI hosts + commentary generator
     chess/             # bot engine, piece tracking, Chaos effects
     store.ts           # wallet & UI (Zustand)
+    account.ts         # signed-in account + server wallet sync
+    supabase/          # browser, server and admin clients
 ```
 
 Every revenue stream is virtual entertainment — coins can't be exchanged for money and are never used to bet on the outcome of a game.

@@ -1,7 +1,7 @@
 "use client";
 
 import type { Color, PieceSymbol, Square } from "chess.js";
-import { useEffect, useMemo, useRef } from "react";
+import { memo, useEffect, useMemo, useRef } from "react";
 import type { PieceMap } from "@/lib/chess/tracker";
 import { PIECE_NAME } from "@/lib/hosts";
 import { cn } from "@/lib/utils";
@@ -38,7 +38,7 @@ export type BoardProps = {
  * The 2D board. Pieces keep stable ids, so every move is a CSS transform transition
  * rather than a re-mount — smooth on any device, no canvas.
  */
-export function Board({
+export const Board = memo(function Board({
   pieces,
   last,
   check,
@@ -166,7 +166,7 @@ export function Board({
       {flash > 0 && <div key={flash} className="board-flash" style={{ background: flashColor }} aria-hidden="true" />}
     </div>
   );
-}
+});
 
 /** A static, server-renderable board for thumbnails and case files. */
 export function FenBoard({

@@ -105,11 +105,13 @@ export function Header() {
               type="button"
               onClick={() => setCommandOpen(true)}
               className="hidden h-9 items-center gap-2 rounded-full border border-line pl-3 pr-2 text-[13px] text-faint transition-colors hover:border-line-strong hover:text-fg lg:inline-flex"
-              aria-label="Open command menu"
+              aria-keyshortcuts="Meta+K Control+K"
             >
               <Search size={14} />
               <span>Search</span>
-              <kbd className="rounded-md border border-line bg-white/[0.05] px-1.5 py-0.5 font-mono text-[10.5px] text-muted">⌘K</kbd>
+              <kbd aria-hidden="true" className="rounded-md border border-line bg-white/[0.05] px-1.5 py-0.5 font-mono text-[10.5px] text-muted">
+                ⌘K
+              </kbd>
             </button>
             <WalletChip />
             {accounts && email === null && (
@@ -117,9 +119,12 @@ export function Header() {
                 Sign in
               </Link>
             )}
-            <ButtonLink href="/live" size="sm" className="hidden sm:inline-flex">
-              Watch live
-            </ButtonLink>
+            {/* The wrapper owns the breakpoint: the button's own display class would win over "hidden". */}
+            <span className="hidden sm:inline-flex">
+              <ButtonLink href="/live" size="sm">
+                Watch live
+              </ButtonLink>
+            </span>
             <button
               type="button"
               onClick={() => setMenu(true)}

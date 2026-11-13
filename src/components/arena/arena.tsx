@@ -1,7 +1,8 @@
 "use client";
 
 import type { Color } from "chess.js";
-import { useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { CloudFog, Dices, Eye, Flame, RotateCcw, SkipForward, Sparkles, Volume2, VolumeX } from "lucide-react";
 import { PIECE_VALUE } from "@/lib/chess/engine";
 import { HOSTS } from "@/lib/hosts";
@@ -77,7 +78,7 @@ function TopBar({ a }: { a: Arena }) {
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
       <div className="flex items-center gap-3">
-        <span className="inline-flex h-7 items-center gap-1.5 rounded-md bg-live px-2 text-[11.5px] font-bold tracking-wide text-white">
+        <span className="inline-flex h-7 items-center gap-1.5 rounded-md bg-live-deep px-2 text-[11.5px] font-bold tracking-wide text-white">
           <span className="h-1.5 w-1.5 animate-pulse-dot rounded-full bg-white" /> LIVE
         </span>
         <h1 className="nums font-display text-[19px] font-semibold tracking-[-0.02em]">
@@ -158,7 +159,7 @@ function PlayerStrip({ a, color, lead }: { a: Arena; color: Color; lead: number 
       <div
         className={cn(
           "nums rounded-lg px-2.5 py-1 font-mono text-[17px] font-semibold tabular-nums transition-colors",
-          active ? (low ? "bg-live text-white" : "bg-fg text-ink") : "bg-white/[0.06] text-muted",
+          active ? (low ? "bg-live-deep text-white" : "bg-fg text-ink") : "bg-white/[0.06] text-muted",
         )}
         aria-label={`${p.name} clock ${formatClock(ms)}`}
       >
@@ -270,8 +271,17 @@ function Stage({ a, caption }: { a: Arena; caption: boolean }) {
   );
 }
 
-function ArenaLive({ initialMode }: { initialMode: "watch" | "play" }) {
-  const a = useArena(initialMode);
+function ArenaLive() {
+  // `/live?mode=play` opens straight into a game against the bot; later changes to the param switch modes too.
+  const paramMode = useSearchParams().get("mode") === "play" ? "play" : "watch";
+  const a = useArena(paramMode);
+  const { setMode } = a;
+  const seen = useRef(paramMode);
+  useEffect(() => {
+    if (seen.current === paramMode) return;
+    seen.current = paramMode;
+    setMode(paramMode);
+  }, [paramMode, setMode]);
   const desktop = useMedia("(min-width: 1024px)");
   const wide = useMedia("(min-width: 1280px)");
 
@@ -323,7 +333,12 @@ function ArenaSkeleton() {
 }
 
 /** The Arena is fully client-driven (random players, clocks, wallet), so it mounts after hydration. */
-export function ArenaView({ initialMode }: { initialMode: "watch" | "play" }) {
+export function ArenaView() {
   const hydrated = useHydrated();
-  return hydrated ? <ArenaLive initialMode={initialMode} /> : <ArenaSkeleton />;
+  if (!hydrated) return <ArenaSkeleton />;
+  return (
+    <Suspense fallback={<ArenaSkeleton />}>
+      <ArenaLive />
+    </Suspense>
+  );
 }

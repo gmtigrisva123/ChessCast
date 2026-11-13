@@ -7,13 +7,13 @@ export function Hero() {
   return (
     <section className="relative overflow-hidden">
       <div className="backdrop-grid pointer-events-none absolute inset-0" aria-hidden="true" />
-      <div className="shell relative grid items-center gap-12 pb-20 pt-10 sm:pt-14 lg:grid-cols-[1.02fr_0.98fr] lg:gap-14 lg:pb-28 lg:pt-16">
+      <div className="shell relative grid items-center gap-12 pb-20 pt-10 *:min-w-0 sm:pt-14 lg:grid-cols-[1.02fr_0.98fr] lg:gap-14 lg:pb-28 lg:pt-16">
         <div>
           <Link
             href="/live"
             className="rise group inline-flex items-center gap-2.5 rounded-full border border-line bg-white/[0.04] py-1.5 pl-2 pr-3.5 text-[13px] text-muted transition-colors hover:border-line-strong hover:text-fg"
           >
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-live px-2 py-0.5 text-[10.5px] font-bold tracking-wide text-white">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-live-deep px-2 py-0.5 text-[10.5px] font-bold tracking-wide text-white">
               <span className="h-1.5 w-1.5 animate-pulse-dot rounded-full bg-white" /> LIVE
             </span>
             A game is on air right now

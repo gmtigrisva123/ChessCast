@@ -6,7 +6,6 @@ export const metadata: Metadata = {
   description: "Watch a live game called by three AI hosts, throw Chaos Cards that really change the position, or take the white pieces yourself.",
 };
 
-export default async function LivePage({ searchParams }: { searchParams: Promise<{ mode?: string }> }) {
-  const { mode } = await searchParams;
-  return <ArenaView initialMode={mode === "play" ? "play" : "watch"} />;
+export default function LivePage() {
+  return <ArenaView />;
 }

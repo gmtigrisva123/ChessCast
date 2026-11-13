@@ -24,9 +24,9 @@ export function ChaosDeck() {
           </ButtonLink>
         </div>
 
-        <ul className="no-scrollbar -mx-5 mt-12 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3">
+        <ul className="mt-12 grid grid-cols-2 gap-3 lg:grid-cols-3">
           {CHAOS_CARDS.map((c, i) => (
-            <li key={c.id} className="w-[78%] max-w-[300px] shrink-0 snap-center sm:w-auto sm:max-w-none">
+            <li key={c.id}>
               <ChaosCard card={c} index={i} />
             </li>
           ))}

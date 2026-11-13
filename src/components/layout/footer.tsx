@@ -31,9 +31,9 @@ export function Footer() {
         <div>
           <Logo />
           <p className="mt-4 max-w-xs text-[14.5px] leading-relaxed text-muted">{site.tagline} AI hosts call every move. The crowd bends the game.</p>
-          <p className="mt-6 inline-flex items-center gap-2 rounded-full border border-line px-3 py-1.5 text-[12.5px] text-muted">
-            <span className="h-1.5 w-1.5 rounded-full bg-volt" />
-            Entertainment only — coins have no cash value and are never used to bet.
+          <p className="mt-6 flex max-w-sm items-start gap-2.5 text-[13px] leading-relaxed text-faint">
+            <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-volt" />
+            Entertainment only. Coins have no cash value and are never used to bet.
           </p>
         </div>
         <nav aria-label="Footer" className="grid grid-cols-2 gap-8 sm:grid-cols-4">
